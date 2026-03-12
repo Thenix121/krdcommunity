@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRD Network</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .legal-page { max-width: 720px; margin: 0 auto; padding: calc(var(--nav-height) + 32px) 24px 64px; }
+    .legal-page h1 { font-size: 1.75rem; margin-bottom: 8px; color: var(--text); }
+    .legal-page .legal-updated { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 32px; }
+    .legal-page h2 { font-size: 1.125rem; margin: 28px 0 12px; color: var(--text); }
+    .legal-page p { margin: 0 0 12px; color: var(--text-muted); line-height: 1.65; font-size: 0.9375rem; }
+    .legal-page a { color: var(--accent); }
+    .legal-page ul { margin: 0 0 12px; padding-left: 1.25rem; color: var(--text-muted); line-height: 1.65; font-size: 0.9375rem; }
+  </style>
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <span id="nav-auth"><a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a></span>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="legal-page">
+    <h1 data-i18n="privacy.title">Privacy Policy</h1>
+    <p class="legal-updated" data-i18n="privacy.updated">Last updated: March 2026</p>
+
+    <p>KRD ("we", "our", or "us") is built for the Kurdish community. This Privacy Policy explains how we collect, use, and protect your information when you use our website and services, including earning KRD, using the marketplace, and engaging with our platform.</p>
+
+    <h2>Information We Collect</h2>
+    <p>When you register or use our services, we may collect:</p>
+    <ul>
+      <li>Account information (email, username, password)</li>
+      <li>Usage data (how you use the website, marketplace, and app)</li>
+      <li>Transaction data (KRD balance, purchases, reward redemptions)</li>
+      <li>Device and connection information where necessary for the service</li>
+    </ul>
+
+    <h2>How We Use Your Information</h2>
+    <p>We use your information to:</p>
+    <ul>
+      <li>Provide and maintain your account, KRD balance, and rewards</li>
+      <li>Process marketplace purchases (e.g. gift cards, mobile recharge)</li>
+      <li>Send you important updates about the service and announcements</li>
+      <li>Improve our platform and keep it secure</li>
+      <li>Comply with applicable laws</li>
+    </ul>
+
+    <h2>Sharing and Disclosure</h2>
+    <p>We do not sell your personal data. We may share information only when necessary to operate the service (e.g. with service providers under strict agreements) or when required by law.</p>
+
+    <h2>Data Security</h2>
+    <p>We use industry-standard measures to protect your data. Passwords are stored in a secure, hashed form. Please keep your login details private.</p>
+
+    <h2>Your Rights</h2>
+    <p>You may access, correct, or request deletion of your account and associated data by contacting us. You can also manage your preferences through your profile where available.</p>
+
+    <h2>Cookies and Similar Technologies</h2>
+    <p>We use cookies and similar technologies to keep you logged in and to remember your preferences. You can control cookies through your browser settings.</p>
+
+    <h2>Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. We will post the updated version on this page and update the "Last updated" date. Continued use of the service after changes means you accept the updated policy.</p>
+
+    <h2>Contact</h2>
+    <p>For questions about this Privacy Policy or your data, please contact us through the contact options provided on our website.</p>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+</body>
+</html>

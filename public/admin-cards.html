@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage cards & PINs – KRD Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <a href="/" class="nav__link">Home</a>
+      <a href="/news" class="nav__link">News</a>
+      <a href="/marketplace" class="nav__link">Marketplace</a>
+      <span id="nav-auth"><a href="/login" class="nav__btn nav__btn--primary">Login</a></span>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="page page--marketplace">
+    <h1 class="page__title">Manage cards & PINs</h1>
+    <p class="page__subtitle" style="color: var(--text-muted); margin-bottom: 24px;">Edit prices and add PINs one at a time.</p>
+    <div id="admin-cards-list" class="admin-cards-list"></div>
+    <div class="admin-cards-add">
+      <h2 style="font-size: 1.125rem; margin-bottom: 12px;">Add new card type</h2>
+      <div class="admin-cards-form">
+        <input type="text" id="new-name" placeholder="Card name (e.g. Korek 1000 IQD)" class="admin-cards-input">
+        <input type="number" id="new-price" placeholder="Price (KRD)" min="0" step="1" class="admin-cards-input">
+        <button type="button" id="btn-create-type" class="admin-cards-btn">Create type</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth-nav.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+  <script>
+    (function () {
+      var listEl = document.getElementById('admin-cards-list');
+      var newName = document.getElementById('new-name');
+      var newPrice = document.getElementById('new-price');
+      var btnCreate = document.getElementById('btn-create-type');
+
+      function load() {
+        fetch('/api/cards', { credentials: 'include' })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return []; })
+          .then(function (list) {
+            if (!list || !list.length) {
+              listEl.innerHTML = '<p class="market-list__empty">No card types yet. Create one below.</p>';
+              return;
+            }
+            listEl.innerHTML = list.map(function (c) {
+              var imgHtml = c.imageUrl
+                ? '<div class="admin-card-row__thumb"><img src="' + escapeAttr(c.imageUrl) + '" alt=""></div>'
+                : '';
+              return '<div class="admin-card-row" data-id="' + c.id + '">' +
+                '<div class="admin-card-row__main">' +
+                imgHtml +
+                '<input type="text" class="admin-cards-input admin-card-name" value="' + escapeAttr(c.name) + '" data-id="' + c.id + '">' +
+                '<input type="number" class="admin-cards-input admin-card-price" value="' + (c.priceKrd || 0) + '" min="0" step="1" data-id="' + c.id + '">' +
+                '<span class="admin-card-stock">Stock: ' + (c.stock || 0) + '</span>' +
+                '<button type="button" class="admin-cards-btn admin-card-save" data-id="' + c.id + '">Save</button>' +
+                '<label class="admin-cards-btn admin-card-photo-label">Set photo<input type="file" accept="image/*" class="admin-card-photo-input" data-id="' + c.id + '" hidden></label>' +
+                (c.imageUrl ? '<button type="button" class="admin-cards-btn admin-cards-btn--secondary admin-card-clear-photo" data-id="' + c.id + '">Clear photo</button>' : '') +
+                '<button type="button" class="admin-cards-btn admin-cards-btn--danger admin-card-delete" data-id="' + c.id + '">Remove card</button>' +
+                '</div>' +
+                '<div class="admin-card-row__pin">' +
+                '<input type="text" class="admin-cards-input admin-pin-input" placeholder="Add one PIN" data-id="' + c.id + '">' +
+                '<button type="button" class="admin-cards-btn admin-pin-add" data-id="' + c.id + '">Add PIN</button>' +
+                '</div>' +
+                '</div>';
+            }).join('');
+
+            listEl.querySelectorAll('.admin-card-save').forEach(function (btn) {
+              btn.addEventListener('click', saveType);
+            });
+            listEl.querySelectorAll('.admin-pin-add').forEach(function (btn) {
+              btn.addEventListener('click', addPin);
+            });
+            listEl.querySelectorAll('.admin-card-photo-input').forEach(function (input) {
+              input.addEventListener('change', setPhoto);
+            });
+            listEl.querySelectorAll('.admin-card-clear-photo').forEach(function (btn) {
+              btn.addEventListener('click', clearPhoto);
+            });
+            listEl.querySelectorAll('.admin-card-delete').forEach(function (btn) {
+              btn.addEventListener('click', deleteCard);
+            });
+          });
+      }
+
+      function saveType(e) {
+        var id = e.target.dataset.id;
+        var row = listEl.querySelector('.admin-card-row[data-id="' + id + '"]');
+        var name = row.querySelector('.admin-card-name').value.trim();
+        var price = parseInt(row.querySelector('.admin-card-price').value, 10);
+        if (!name) { alert('Name required'); return; }
+        if (isNaN(price) || price < 0) price = 0;
+        fetch('/api/cards/' + id, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ name: name, priceKrd: price })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            load();
+          })
+          .catch(function () { alert('Failed to save'); });
+      }
+
+      function addPin(e) {
+        var id = e.target.dataset.id;
+        var row = listEl.querySelector('.admin-card-row[data-id="' + id + '"]');
+        var input = row.querySelector('.admin-pin-input');
+        var pin = (input.value || '').trim();
+        if (!pin) { alert('Enter a PIN'); return; }
+        fetch('/api/cards/' + id + '/pins', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ pinCode: pin })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            input.value = '';
+            load();
+          })
+          .catch(function () { alert('Failed to add PIN'); });
+      }
+
+      function setPhoto(e) {
+        var id = e.target.dataset.id;
+        var file = e.target.files[0];
+        if (!file) return;
+        var formData = new FormData();
+        formData.append('image', file);
+        fetch('/api/upload', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+        })
+          .then(function (r) {
+            if (!r.ok) return r.text().then(function (t) { throw new Error(t || 'Upload failed'); });
+            return r.json();
+          })
+          .then(function (data) {
+            var url = data && data.url;
+            if (!url) throw new Error('No URL returned');
+            return fetch('/api/cards/' + id, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ imageUrl: url })
+            });
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            e.target.value = '';
+            load();
+          })
+          .catch(function (err) { alert(err.message || 'Upload failed'); });
+      }
+
+      function clearPhoto(e) {
+        var id = e.target.dataset.id;
+        if (!confirm('Clear this card\'s photo?')) return;
+        fetch('/api/cards/' + id, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ imageUrl: '' })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            load();
+          })
+          .catch(function () { alert('Failed to clear photo'); });
+      }
+
+      function deleteCard(e) {
+        var id = e.target.dataset.id;
+        if (!confirm('Remove this card type? All its PINs will be deleted. Purchases are kept for history.')) return;
+        fetch('/api/cards/' + id, {
+          method: 'DELETE',
+          credentials: 'include'
+        })
+          .then(function (r) {
+            return r.text().then(function (text) {
+              try {
+                return { ok: r.ok, data: text ? JSON.parse(text) : {} };
+              } catch (_) {
+                return { ok: false, data: { error: r.status === 404 ? 'Card not found' : 'Failed to remove card' } };
+              }
+            });
+          })
+          .then(function (result) {
+            if (!result.ok && result.data && result.data.error) {
+              alert(result.data.error);
+              return;
+            }
+            if (!result.ok) {
+              alert('Failed to remove card');
+              return;
+            }
+            load();
+          })
+          .catch(function () { alert('Failed to remove card'); });
+      }
+
+      btnCreate.addEventListener('click', function () {
+        var name = (newName.value || '').trim();
+        var price = parseInt(newPrice.value, 10);
+        if (!name) { alert('Name required'); return; }
+        if (isNaN(price) || price < 0) price = 0;
+        fetch('/api/cards', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ name: name, priceKrd: price })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            newName.value = '';
+            newPrice.value = '';
+            load();
+          })
+          .catch(function () { alert('Failed to create'); });
+      });
+
+      function escapeAttr(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML.replace(/"/g, '&quot;');
+      }
+
+      fetch('/api/auth/me', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.user || (d.user.role !== 'admin' && d.user.role !== 'creator')) {
+            window.location.href = '/login';
+            return;
+          }
+          load();
+        })
+        .catch(function () { window.location.href = '/login'; });
+    })();
+  </script>
+</body>
+</html>

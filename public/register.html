@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRD Network</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="auth-page">
+    <div class="auth-box">
+      <h1 data-i18n="register.title">Register</h1>
+      <div id="error" class="error-msg" style="display: none;"></div>
+      <form id="form">
+        <div class="form-group">
+          <label for="email" data-i18n="register.email">Email</label>
+          <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="username" data-i18n="register.username">Username</label>
+          <input type="text" id="username" name="username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="password" data-i18n="register.password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="new-password" minlength="6">
+        </div>
+        <button type="submit" data-i18n="register.submit">Register</button>
+      </form>
+      <p class="switch"><span data-i18n="register.haveAccount">Already have an account?</span> <a href="/login" data-i18n="register.loginLink">Login</a></p>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+  <script>
+    const form = document.getElementById('form');
+    const errorEl = document.getElementById('error');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.style.display = 'none';
+      const email = document.getElementById('email').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (password.length < 6) {
+        errorEl.textContent = 'Password must be at least 6 characters';
+        errorEl.style.display = 'block';
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, username, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'Registration failed';
+          errorEl.style.display = 'block';
+          return;
+        }
+        window.location.href = '/profile';
+      } catch (err) {
+        errorEl.textContent = 'Network error. Try again.';
+        errorEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

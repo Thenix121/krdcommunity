@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRD Network</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <span id="nav-auth"><a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a></span>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="page page--news">
+    <header class="news-hero">
+      <h1 class="news-hero__title">News & Updates</h1>
+      <p class="news-hero__subtitle">Latest announcements from KRD</p>
+    </header>
+
+    <div id="admin-actions" class="news-admin" style="display: none;">
+      <button type="button" class="news-admin__btn" onclick="openNewsModal()">Post news</button>
+    </div>
+
+    <div id="list" class="news-grid"></div>
+
+    <div id="empty-state" class="news-empty" style="display: none;">
+      <div class="news-empty__icon" aria-hidden="true">📰</div>
+      <h2 class="news-empty__title">No announcements yet</h2>
+      <p class="news-empty__subtitle">Check back soon for updates</p>
+    </div>
+  </main>
+
+  <div id="news-modal" class="news-modal" style="display: none;">
+    <div class="news-modal__backdrop" onclick="closeNewsModal()"></div>
+    <div class="news-modal__box">
+      <h2 class="news-modal__heading" id="news-modal-heading">Post news</h2>
+      <form id="news-form">
+        <input type="hidden" id="news-edit-id" value="">
+        <div class="news-form__group">
+          <label for="news-title">Title</label>
+          <input type="text" id="news-title" class="news-form__input" required placeholder="Announcement title">
+        </div>
+        <div class="news-form__group">
+          <label for="news-content">Content</label>
+          <textarea id="news-content" class="news-form__textarea" rows="5" required placeholder="Write your announcement..."></textarea>
+        </div>
+        <div class="news-form__group">
+          <label>Image (optional)</label>
+          <div class="news-form__image-row">
+            <input type="file" id="news-image" accept="image/*" class="news-form__file">
+            <span class="news-form__image-hint" id="news-image-hint">Upload an image for the card</span>
+            <span class="news-form__uploading" id="news-uploading" style="display: none;">Uploading…</span>
+          </div>
+          <div class="news-form__preview" id="news-image-preview" style="display: none;">
+            <img id="news-image-preview-img" src="" alt="">
+            <button type="button" class="news-form__remove-img" id="news-remove-image">Remove image</button>
+          </div>
+          <input type="hidden" id="news-image-url" value="">
+        </div>
+        <div class="news-modal__actions">
+          <button type="submit" class="news-modal__btn news-modal__btn--primary" id="news-submit-btn">Publish</button>
+          <button type="button" class="news-modal__btn news-modal__btn--secondary" onclick="closeNewsModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="read-modal" class="news-modal" style="display: none;">
+    <div class="news-modal__backdrop" onclick="closeReadModal()"></div>
+    <div class="news-modal__box news-modal__box--read">
+      <h2 class="news-modal__heading" id="read-modal-title"></h2>
+      <p class="news-modal__date" id="read-modal-date"></p>
+      <div class="news-modal__body" id="read-modal-body"></div>
+      <button type="button" class="news-modal__btn news-modal__btn--primary" onclick="closeReadModal()">Close</button>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+  <script>
+    (function () {
+      var currentUser = null;
+      var listEl = document.getElementById('list');
+      var emptyEl = document.getElementById('empty-state');
+      var adminEl = document.getElementById('admin-actions');
+
+      fetch('/api/auth/me', { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          currentUser = d && d.user;
+          if (currentUser && currentUser.role === 'admin') {
+            adminEl.style.display = 'flex';
+          }
+          loadNews();
+        })
+        .catch(function () { loadNews(); });
+
+      function excerpt(text, maxLen) {
+        if (!text) return '';
+        var t = text.replace(/\s+/g, ' ').trim();
+        return t.length <= maxLen ? t : t.slice(0, maxLen) + '…';
+      }
+
+      function formatDate(createdAt) {
+        if (!createdAt) return '';
+        var d = new Date(createdAt);
+        return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function loadNews() {
+        fetch('/api/news', { credentials: 'include' })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return []; })
+          .then(function (items) {
+            if (!items || !items.length) {
+              listEl.innerHTML = '';
+              listEl.style.display = 'none';
+              emptyEl.style.display = 'flex';
+              return;
+            }
+            listEl.style.display = 'grid';
+            emptyEl.style.display = 'none';
+            listEl.innerHTML = items.map(function (n, i) {
+              var desc = excerpt(n.content, 120);
+              var dateStr = formatDate(n.createdAt);
+              var rawUrl = (n.imageUrl && typeof n.imageUrl === 'string') ? n.imageUrl.trim() : '';
+              var imgSrc = rawUrl ? (rawUrl.startsWith('/') || rawUrl.startsWith('http') ? rawUrl : '/' + rawUrl) : '';
+              var imgBlock = '<div class="news-card__img-wrap">' +
+                (imgSrc
+                  ? '<img src="' + escapeAttr(imgSrc) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                    '<div class="news-card__img-placeholder" style="display:none;" aria-hidden="true"><span class="news-card__img-placeholder-text">KRD</span></div>'
+                  : '<div class="news-card__img-placeholder" aria-hidden="true"><span class="news-card__img-placeholder-text">KRD</span></div>') +
+                '</div>';
+              var adminBtns = currentUser && currentUser.role === 'admin'
+                ? '<div class="news-card__admin">' +
+                  '<button type="button" class="news-card__admin-btn" onclick="editNews(\'' + n.id + '\')">Edit</button>' +
+                  '<button type="button" class="news-card__admin-btn news-card__admin-btn--danger" onclick="deleteNews(\'' + n.id + '\')">Delete</button>' +
+                  '</div>'
+                : '';
+              if (!window._newsContent) window._newsContent = {};
+            window._newsContent[n.id] = { title: n.title, dateStr: dateStr, content: n.content };
+            return '<article class="news-card" data-id="' + n.id + '" style="animation-delay: ' + (i * 50) + 'ms">' +
+                imgBlock +
+                '<div class="news-card__body">' +
+                '<h3 class="news-card__title">' + escapeHtml(n.title) + '</h3>' +
+                '<p class="news-card__meta">' + escapeHtml(dateStr) + '</p>' +
+                '<p class="news-card__desc">' + escapeHtml(desc) + '</p>' +
+                '<button type="button" class="news-card__btn" onclick="openReadModal(this)">Read more</button>' +
+                adminBtns +
+                '</div></article>';
+            }).join('');
+          });
+      }
+
+      window.openReadModal = function (btn) {
+        var card = btn.closest('.news-card');
+        if (!card) return;
+        var id = card.getAttribute('data-id');
+        var data = window._newsContent && window._newsContent[id];
+        if (!data) return;
+        document.getElementById('read-modal-title').textContent = data.title;
+        document.getElementById('read-modal-date').textContent = data.dateStr;
+        document.getElementById('read-modal-body').textContent = data.content;
+        document.getElementById('read-modal').style.display = 'flex';
+      };
+
+      window.closeReadModal = function () {
+        document.getElementById('read-modal').style.display = 'none';
+      };
+
+      window.openNewsModal = function () {
+        document.getElementById('news-modal-heading').textContent = 'Post news';
+        document.getElementById('news-edit-id').value = '';
+        document.getElementById('news-title').value = '';
+        document.getElementById('news-content').value = '';
+        document.getElementById('news-image-url').value = '';
+        document.getElementById('news-image').value = '';
+        document.getElementById('news-image-hint').textContent = 'Upload an image for the card';
+        document.getElementById('news-image-hint').style.display = 'inline';
+        document.getElementById('news-uploading').style.display = 'none';
+        document.getElementById('news-submit-btn').disabled = false;
+        var preview = document.getElementById('news-image-preview');
+        preview.style.display = 'none';
+        document.getElementById('news-modal').style.display = 'flex';
+      };
+
+      window.editNews = function (id) {
+        var card = listEl.querySelector('.news-card[data-id="' + id + '"]');
+        if (!card) return;
+        var title = (card.querySelector('.news-card__title') || {}).textContent || '';
+        fetch('/api/news', { credentials: 'include' })
+          .then(function (r) { return r.json(); })
+          .then(function (list) {
+            var n = list && list.find(function (x) { return x.id === id; });
+            if (!n) return;
+            document.getElementById('news-modal-heading').textContent = 'Edit news';
+            document.getElementById('news-edit-id').value = id;
+            document.getElementById('news-title').value = n.title;
+            document.getElementById('news-content').value = n.content;
+            document.getElementById('news-image-url').value = n.imageUrl || '';
+            document.getElementById('news-image-hint').textContent = n.imageUrl ? 'Image ready' : 'Upload an image for the card';
+            document.getElementById('news-image-hint').style.display = 'inline';
+            document.getElementById('news-uploading').style.display = 'none';
+            document.getElementById('news-submit-btn').disabled = false;
+            var preview = document.getElementById('news-image-preview');
+            var img = document.getElementById('news-image-preview-img');
+            if (n.imageUrl) {
+              img.src = n.imageUrl;
+              preview.style.display = 'block';
+            } else {
+              preview.style.display = 'none';
+            }
+            document.getElementById('news-image').value = '';
+            document.getElementById('news-modal').style.display = 'flex';
+          });
+      };
+
+      window.closeNewsModal = function () {
+        document.getElementById('news-modal').style.display = 'none';
+      };
+
+      window.deleteNews = function (id) {
+        if (!confirm('Delete this post?')) return;
+        fetch('/api/news/' + id, { method: 'DELETE', credentials: 'include' })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (data) {
+            if (data.error) { alert(data.error); return; }
+            loadNews();
+          })
+          .catch(function () { alert('Failed to delete'); });
+      };
+
+      document.getElementById('news-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('news-edit-id').value.trim();
+        var title = document.getElementById('news-title').value.trim();
+        var content = document.getElementById('news-content').value.trim();
+        var imageUrl = document.getElementById('news-image-url').value.trim();
+        if (!title || !content) { alert('Title and content required'); return; }
+
+        var payload = { title: title, content: content };
+        if (editId) {
+          payload.imageUrl = imageUrl || null;
+        } else if (imageUrl) {
+          payload.imageUrl = imageUrl;
+        }
+
+        var url = editId ? '/api/news/' + editId : '/api/news';
+        var method = editId ? 'PATCH' : 'POST';
+
+        fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) {
+            return r.text().then(function (text) {
+              try { return { ok: r.ok, data: text ? JSON.parse(text) : {} }; }
+              catch (_) { return { ok: false, data: {} }; }
+            });
+          })
+          .then(function (res) {
+            if (!res.ok && res.data.error) { alert(res.data.error); return; }
+            if (!res.ok) { alert('Failed to save'); return; }
+            closeNewsModal();
+            loadNews();
+          })
+          .catch(function () { alert('Failed to save'); });
+      });
+
+      document.getElementById('news-image').addEventListener('change', function () {
+        var file = this.files[0];
+        if (!file) return;
+        var hint = document.getElementById('news-image-hint');
+        var uploading = document.getElementById('news-uploading');
+        var submitBtn = document.getElementById('news-submit-btn');
+        hint.style.display = 'none';
+        uploading.style.display = 'inline';
+        submitBtn.disabled = true;
+        var formData = new FormData();
+        formData.append('image', file);
+        fetch('/api/upload', { method: 'POST', credentials: 'include', body: formData })
+          .then(function (r) {
+            if (!r.ok) return r.text().then(function (t) { throw new Error(t || 'Upload failed'); });
+            return r.json();
+          })
+          .then(function (data) {
+            if (data && data.url) {
+              document.getElementById('news-image-url').value = data.url;
+              document.getElementById('news-image-preview-img').src = data.url;
+              document.getElementById('news-image-preview').style.display = 'block';
+              hint.textContent = 'Image ready';
+            }
+            hint.style.display = 'inline';
+            uploading.style.display = 'none';
+            submitBtn.disabled = false;
+          })
+          .catch(function (err) {
+            hint.style.display = 'inline';
+            hint.textContent = 'Upload an image for the card';
+            uploading.style.display = 'none';
+            submitBtn.disabled = false;
+            alert(err.message || 'Upload failed. Make sure you are logged in as admin.');
+          });
+      });
+
+      document.getElementById('news-remove-image').addEventListener('click', function () {
+        document.getElementById('news-image-url').value = '';
+        document.getElementById('news-image').value = '';
+        document.getElementById('news-image-preview').style.display = 'none';
+      });
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+      function escapeAttr(s) {
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>

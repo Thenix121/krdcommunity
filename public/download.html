@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Coming Soon – KRD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .coming-soon-page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #0f172a 0%, #0a0e18 50%, #020617 100%);
+      text-align: center;
+      padding: 72px 24px 48px;
+    }
+    .coming-soon-page__box {
+      max-width: 440px;
+      width: 100%;
+    }
+    .coming-soon-page__icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: rgba(250, 204, 21, 0.15);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .coming-soon-page__title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .coming-soon-page__text {
+      font-size: 1.0625rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+    .coming-soon-page__btn {
+      display: inline-block;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #0a0e18;
+      font-weight: 700;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .coming-soon-page__btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(250, 204, 21, 0.3);
+      color: #0a0e18;
+      text-decoration: none;
+    }
+    @media (max-width: 768px) {
+      .coming-soon-page {
+        padding-top: 64px;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-bottom: 40px;
+      }
+      .coming-soon-page__icon {
+        width: 64px;
+        height: 64px;
+        font-size: 2rem;
+        margin-bottom: 20px;
+      }
+      .coming-soon-page__title {
+        font-size: 1.5rem;
+      }
+      .coming-soon-page__text {
+        font-size: 1rem;
+        margin-bottom: 28px;
+      }
+      .coming-soon-page__btn {
+        padding: 12px 24px;
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+    @media (max-width: 480px) {
+      .coming-soon-page {
+        padding-top: 56px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .coming-soon-page__title {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="coming-soon-page">
+    <div class="coming-soon-page__box">
+      <div class="coming-soon-page__icon">📱</div>
+      <h1 class="coming-soon-page__title" data-i18n="downloadPage.title">App coming soon</h1>
+      <p class="coming-soon-page__text" data-i18n="downloadPage.sub">The KRD mobile app is in development. Join the waitlist by creating an account—we’ll notify you when it’s ready to download.</p>
+      <a href="/" class="coming-soon-page__btn" data-i18n="downloadPage.backHome">Back to home</a>
+    </div>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRD Network</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <span id="nav-auth"><a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a></span>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="page page--marketplace">
+    <h1 class="page__title" data-i18n="marketplace.title">Gift card marketplace</h1>
+    <div id="admin-actions" class="admin-actions" style="display: none;">
+      <a href="/admin/cards" class="admin-actions__link" data-i18n="marketplace.manageCards">Manage cards & PINs</a>
+    </div>
+    <div id="list" class="market-list"></div>
+  </main>
+
+  <div id="pin-modal" class="pin-modal" style="display: none;">
+    <div class="pin-modal__box">
+      <h2 class="pin-modal__title">Your PIN code</h2>
+      <p class="pin-modal__card-name" id="pin-modal-card"></p>
+      <div class="pin-modal__pin-wrap">
+        <code class="pin-modal__pin" id="pin-modal-pin"></code>
+        <button type="button" class="pin-modal__copy" id="pin-modal-copy">Copy</button>
+      </div>
+      <p class="pin-modal__hint">Save this PIN. It won't be shown again.</p>
+      <button type="button" class="pin-modal__done" id="pin-modal-done">Done</button>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script src="/js/nav-mobile.js"></script>
+  <script>
+    var currentUser = null;
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        currentUser = d && d.user;
+        var adminEl = document.getElementById('admin-actions');
+        if (adminEl && currentUser && (currentUser.role === 'admin' || currentUser.role === 'creator')) {
+          adminEl.style.display = 'flex';
+        }
+        loadCards();
+      })
+      .catch(function () { loadCards(); });
+
+    function loadCards() {
+      fetch('/api/cards', { credentials: 'include' })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return []; })
+        .then(function (list) {
+          var el = document.getElementById('list');
+          if (!list || !list.length) {
+            el.innerHTML = '<p class="market-list__empty">No cards yet. Check back later.</p>';
+            return;
+          }
+          el.innerHTML = list.map(function (c, i) {
+            var inStock = c.stock > 0;
+            var badge = inStock ? '' : '<span class="item__badge">Out of stock</span>';
+            var btnBlock = inStock
+              ? '<button type="button" class="item__btn btn-buy" onclick="buyCard(\'' + c.id + '\', \'' + escapeAttr(c.name) + '\', ' + (c.priceKrd || 0) + ', this)">Buy Now</button>'
+              : '';
+            var imgBlock = c.imageUrl
+              ? '<div class="item__img-wrap"><img src="' + escapeAttr(c.imageUrl) + '" alt=""></div>'
+              : '';
+            var outClass = inStock ? '' : ' item--out-of-stock';
+            var style = 'animation-delay: ' + (i * 60) + 'ms;';
+            return '<article class="market-card item' + outClass + '" data-id="' + c.id + '" style="' + style + '">' +
+              badge +
+              (inStock ? '' : '<div class="item__overlay" aria-hidden="true"></div>') +
+              imgBlock +
+              '<div class="item__body">' +
+              '<h3 class="item__title">' + escapeHtml(c.name) + '</h3>' +
+              '<p class="item__subtitle">Instant Digital Delivery</p>' +
+              '<div class="item__price price">' + (c.priceKrd || 0) + ' KRD</div>' +
+              btnBlock +
+              '</div></article>';
+          }).join('');
+        });
+    }
+
+    function buyCard(id, name, price, btn) {
+      if (!currentUser) {
+        window.location.href = '/login';
+        return;
+      }
+      btn.disabled = true;
+      fetch('/api/cards/' + id + '/buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.error) {
+            alert(data.error);
+            btn.disabled = false;
+            return;
+          }
+          showPinModal(data.cardName, data.pinCode);
+          if (data.balance !== undefined && window.updateNavBalance) window.updateNavBalance(data.balance);
+          loadCards();
+          btn.disabled = false;
+        })
+        .catch(function () {
+          alert('Purchase failed. Try again.');
+          btn.disabled = false;
+        });
+    }
+
+    function showPinModal(cardName, pinCode) {
+      document.getElementById('pin-modal-card').textContent = cardName;
+      document.getElementById('pin-modal-pin').textContent = pinCode;
+      document.getElementById('pin-modal').style.display = 'flex';
+    }
+
+    document.getElementById('pin-modal-copy').addEventListener('click', function () {
+      var pin = document.getElementById('pin-modal-pin').textContent;
+      navigator.clipboard.writeText(pin).then(function () {
+        this.textContent = 'Copied!';
+        var t = this;
+        setTimeout(function () { t.textContent = 'Copy'; }, 2000);
+      }.bind(this));
+    });
+    document.getElementById('pin-modal-done').addEventListener('click', function () {
+      document.getElementById('pin-modal').style.display = 'none';
+      location.reload();
+    });
+
+    function escapeHtml(s) {
+      var div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+    function escapeAttr(s) {
+      var div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML.replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

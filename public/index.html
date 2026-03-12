@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRD Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing-v2.css">
+</head>
+<body class="landing-page lp-v2">
+  <div class="noise" aria-hidden="true"></div>
+
+  <nav class="nav nav--landing">
+    <a href="/" class="nav__logo">KRD</a>
+    <div class="nav__links">
+      <span id="lang-switcher" class="lang-switcher"></span>
+      <a href="/" class="nav__link" data-i18n="nav.home">Home</a>
+      <a href="/news" class="nav__link" data-i18n="nav.news">News</a>
+      <a href="/marketplace" class="nav__link" data-i18n="nav.marketplace">Marketplace</a>
+      <span id="nav-auth">
+        <a href="/login" class="nav__btn nav__btn--primary" data-i18n="nav.login">Login</a>
+      </span>
+    </div>
+    <button type="button" class="nav__toggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <main class="landing">
+    <!-- 1. HERO – Two columns, headline + phone mockup -->
+    <section class="hero-v2" aria-label="Hero">
+      <div class="hero-v2__bg">
+        <div class="hero-v2__gradient"></div>
+        <div class="hero-v2__glow hero-v2__glow--l"></div>
+        <div class="hero-v2__glow hero-v2__glow--r"></div>
+      </div>
+      <div class="hero-v2__inner">
+        <div class="hero-v2__left">
+          <h1 class="hero-v2__headline" data-i18n="hero.headline">Earn KRD. Compete. Win Real Rewards.</h1>
+          <p class="hero-v2__subtitle" data-i18n="hero.subtitle">The digital currency built for the Kurdish community. Earn daily, join live trivia, and redeem rewards in our marketplace.</p>
+          <div class="hero-v2__ctas">
+            <a href="/login" class="btn btn--primary btn--lg btn--glow" data-i18n="hero.startEarning">Login</a>
+            <a href="/download" class="btn btn--outline btn--lg" data-i18n="hero.downloadApp">Download App</a>
+          </div>
+        </div>
+        <div class="hero-v2__right">
+          <div class="phone-mockup">
+            <div class="phone-mockup__frame">
+              <div class="phone-mockup__screen">
+                <div class="phone-mockup__ui phone-mockup__ui--mining">
+                  <span class="phone-mockup__badge" data-i18n="hero.live">LIVE</span>
+                  <span class="phone-mockup__krd">KRD</span>
+                  <span class="phone-mockup__value">+0.04/hr</span>
+                  <span class="phone-mockup__label" data-i18n="hero.earning">Earning</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SOCIAL PROOF STRIP (real data from API) -->
+    <section class="social-proof" aria-label="Social proof">
+      <div class="social-proof__inner">
+        <div class="social-proof__item">
+          <span class="social-proof__number" id="stat-users">—</span>
+          <span class="social-proof__label" data-i18n="social.users">Users</span>
+        </div>
+        <div class="social-proof__item">
+          <span class="social-proof__number" id="stat-krd">—</span>
+          <span class="social-proof__label" data-i18n="social.krdEarned">KRD Earned</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW IT WORKS -->
+    <section class="how-it-works reveal" id="how">
+      <div class="section-wrap">
+        <h2 class="section-head" data-i18n="how.title">How It Works</h2>
+        <div class="how-it-works__grid">
+          <article class="how-card">
+            <div class="how-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3 class="how-card__title" data-i18n="how.signUp">Sign Up</h3>
+            <p class="how-card__desc" data-i18n="how.signUpDesc">Create your account in seconds.</p>
+          </article>
+          <article class="how-card">
+            <div class="how-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3 class="how-card__title" data-i18n="how.earnPlay">Earn & Play</h3>
+            <p class="how-card__desc" data-i18n="how.earnPlayDesc">Earn daily KRD and compete in live trivia.</p>
+          </article>
+          <article class="how-card">
+            <div class="how-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+            </div>
+            <h3 class="how-card__title" data-i18n="how.redeem">Redeem Rewards</h3>
+            <p class="how-card__desc" data-i18n="how.redeemDesc">Use KRD in our marketplace for gift cards and prizes.</p>
+          </article>
+        </div>
+        <div class="screenshot-collage reveal">
+          <div class="screenshot-collage__bg"></div>
+          <div class="screenshot-collage__strip">
+            <div class="screenshot-collage__item" data-i18n-attr="how.earnLabel:data-label" data-label="Earn"></div>
+            <div class="screenshot-collage__item" data-i18n-attr="how.triviaLabel:data-label" data-label="Trivia"></div>
+            <div class="screenshot-collage__item" data-i18n-attr="how.marketplaceLabel:data-label" data-label="Marketplace"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MARKETPLACE SECTION -->
+    <section class="marketplace-section reveal" id="marketplace">
+      <div class="section-wrap">
+        <h2 class="section-head" data-i18n="rewards.title">Spend KRD on Real Rewards</h2>
+        <div class="marketplace-grid">
+          <a href="/marketplace" class="reward-card">
+            <div class="reward-card__logo reward-card__logo--playstation">P</div>
+            <span class="reward-card__name" data-i18n="rewards.playstation">PlayStation</span>
+            <span class="reward-card__price">90 KRD</span>
+          </a>
+          <a href="/marketplace" class="reward-card">
+            <div class="reward-card__logo reward-card__logo--xbox">X</div>
+            <span class="reward-card__name" data-i18n="rewards.xbox">Xbox</span>
+            <span class="reward-card__price">90 KRD</span>
+          </a>
+          <a href="/marketplace" class="reward-card">
+            <div class="reward-card__logo reward-card__logo--netflix">N</div>
+            <span class="reward-card__name" data-i18n="rewards.netflix">Netflix 1 Month</span>
+            <span class="reward-card__price">500 KRD</span>
+          </a>
+          <a href="/marketplace" class="reward-card">
+            <div class="reward-card__logo reward-card__logo--mobile">M</div>
+            <span class="reward-card__name" data-i18n="rewards.mobile">Mobile Recharge</span>
+            <span class="reward-card__price">60 KRD</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ROADMAP -->
+    <section class="roadmap-section reveal" id="roadmap">
+      <div class="section-wrap">
+        <h2 class="section-head" data-i18n="roadmap.title">Roadmap</h2>
+        <div class="roadmap">
+          <div class="roadmap__line"></div>
+          <div class="roadmap__item">
+            <span class="roadmap__dot"></span>
+            <div class="roadmap__content">
+              <span class="roadmap__date" data-i18n="roadmap.q1">2026 Q1</span>
+              <span class="roadmap__title" data-i18n="roadmap.q1Title">Marketplace Launch</span>
+            </div>
+          </div>
+          <div class="roadmap__item">
+            <span class="roadmap__dot"></span>
+            <div class="roadmap__content">
+              <span class="roadmap__date" data-i18n="roadmap.q2">2026 Q2</span>
+              <span class="roadmap__title" data-i18n="roadmap.q2Title">Live Trivia Beta</span>
+            </div>
+          </div>
+          <div class="roadmap__item">
+            <span class="roadmap__dot"></span>
+            <div class="roadmap__content">
+              <span class="roadmap__date" data-i18n="roadmap.q3">2026 Q3</span>
+              <span class="roadmap__title" data-i18n="roadmap.q3Title">NFT Cards</span>
+            </div>
+          </div>
+          <div class="roadmap__item">
+            <span class="roadmap__dot"></span>
+            <div class="roadmap__content">
+              <span class="roadmap__date" data-i18n="roadmap.q4">2026 Q4</span>
+              <span class="roadmap__title" data-i18n="roadmap.q4Title">Global Expansion</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DOWNLOAD CTA -->
+    <section class="download-section reveal" id="download">
+      <div class="download-section__bg"></div>
+      <div class="section-wrap">
+        <h2 class="download-section__headline" data-i18n="download.ready">Ready to Start Earning?</h2>
+        <p class="download-section__sub" data-i18n="download.sub">Get the KRD app and join the community.</p>
+        <div class="download-buttons">
+          <a href="/download" class="store-btn store-btn--apple" aria-label="Download on App Store">
+            <span class="store-btn__icon">&#63743;</span>
+            <span class="store-btn__text"><small data-i18n="download.appStore">Download on the</small><strong data-i18n="download.appStoreStrong">App Store</strong></span>
+            <span class="store-btn__badge" data-i18n="download.comingSoon">Coming Soon</span>
+          </a>
+          <a href="/download" class="store-btn store-btn--google" aria-label="Get it on Google Play">
+            <span class="store-btn__icon"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5h15c.83 0 1.5.67 1.5 1.5v17c0 .83-.67 1.5-1.5 1.5h-15C3.67 22 3 21.33 3 20.5z"/></svg></span>
+            <span class="store-btn__text"><small data-i18n="download.googlePlay">Get it on</small><strong data-i18n="download.googlePlayStrong">Google Play</strong></span>
+            <span class="store-btn__badge" data-i18n="download.comingSoon">Coming Soon</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer class="footer-v2">
+      <div class="footer-v2__inner">
+        <div class="footer-v2__links">
+          <a href="/terms" data-i18n="footer.terms">Terms</a>
+          <a href="/privacy" data-i18n="footer.privacy">Privacy</a>
+        </div>
+        <div class="footer-v2__social">
+          <a href="https://www.instagram.com/krd_network/?utm_source=ig_web_button_share_sheet" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-i18n="footer.instagram">Instagram</a>
+        </div>
+        <p class="footer-v2__tagline" data-i18n="footer.tagline">Built for the Kurdish Community.</p>
+        <p class="footer-v2__copy" data-i18n="footer.copy">© KRD. All rights reserved.</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>
